@@ -6,6 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -108,13 +115,21 @@ export function PlaceForm({
           </div>
           <div className="space-y-2">
             <Label htmlFor="category">카테고리</Label>
-            <Input
-              id="category"
-              placeholder="예: 한식, 일식, 중식"
+            <Select
               value={formData.category}
-              onChange={(e) => handleChange("category", e.target.value)}
+              onValueChange={(value) => handleChange("category", value)}
               required
-            />
+            >
+              <SelectTrigger id="category">
+                <SelectValue placeholder="카테고리 선택" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="한식">한식</SelectItem>
+                <SelectItem value="일식">일식</SelectItem>
+                <SelectItem value="중식">중식</SelectItem>
+                <SelectItem value="양식">양식</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label>평점</Label>

@@ -3,7 +3,7 @@
 import { Place } from "@/api/endpoint";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Phone, Utensils, Star, Pencil, Trash2 } from "lucide-react";
+import { MapPin, Phone, Utensils, Star, Pencil, Trash2, ImageIcon } from "lucide-react";
 
 interface PlaceCardProps {
   place: Place;
@@ -14,6 +14,20 @@ interface PlaceCardProps {
 export function PlaceCard({ place, onEdit, onDelete }: PlaceCardProps) {
   return (
     <Card className="group relative overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border-border/50">
+      {place.image ? (
+        <div className="relative h-40 w-full overflow-hidden">
+          <img
+            src={place.image}
+            alt={place.name}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
+        </div>
+      ) : (
+        <div className="h-24 w-full bg-muted/30 flex items-center justify-center">
+          <ImageIcon className="h-8 w-8 text-muted-foreground/40" />
+        </div>
+      )}
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">

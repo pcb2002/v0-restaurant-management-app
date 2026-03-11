@@ -19,7 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Star } from "lucide-react";
+import { Star, ImageIcon } from "lucide-react";
 
 interface PlaceFormProps {
   open: boolean;
@@ -35,6 +35,7 @@ const initialFormData: PlaceInput = {
   call: "",
   category: "",
   rating: 5,
+  image: "",
 };
 
 export function PlaceForm({
@@ -54,6 +55,7 @@ export function PlaceForm({
         call: editingPlace.call,
         category: editingPlace.category,
         rating: editingPlace.rating,
+        image: editingPlace.image || "",
       });
     } else {
       setFormData(initialFormData);
@@ -130,6 +132,33 @@ export function PlaceForm({
                 <SelectItem value="양식">양식</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="image">사진 URL (선택)</Label>
+            <div className="flex gap-2">
+              <Input
+                id="image"
+                placeholder="https://example.com/image.jpg"
+                value={formData.image || ""}
+                onChange={(e) => handleChange("image", e.target.value)}
+              />
+              {formData.image && (
+                <div className="h-10 w-10 rounded-md overflow-hidden border border-border shrink-0">
+                  <img
+                    src={formData.image}
+                    alt="미리보기"
+                    className="h-full w-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = "none";
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <ImageIcon className="h-3 w-3" />
+              이미지 URL을 입력하면 카드에 표시됩니다
+            </p>
           </div>
           <div className="space-y-2">
             <Label>평점</Label>

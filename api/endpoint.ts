@@ -7,6 +7,7 @@ export interface Place {
   call: string;
   category: string;
   rating: number;
+  image?: string;
 }
 
 export type PlaceInput = Omit<Place, "id">;

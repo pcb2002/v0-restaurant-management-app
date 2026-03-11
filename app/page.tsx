@@ -23,7 +23,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Plus, Utensils } from "lucide-react";
+import { Plus, Utensils, ArrowUpDown } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -32,6 +39,7 @@ export default function PlacesPage() {
   const [editingPlace, setEditingPlace] = useState<Place | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [sortBy, setSortBy] = useState<"name" | "rating-desc" | "rating-asc">("name");
 
   const {
     data: places,
@@ -39,6 +47,21 @@ export default function PlacesPage() {
     isLoading,
     mutate,
   } = useSWR("places", getPlaces);
+
+  const sortedPlaces = places
+    ? [...places].sort((a, b) => {
+        switch (sortBy) {
+          case "name":
+            return a.name.localeCompare(b.name, "ko");
+          case "rating-desc":
+            return b.rating - a.rating;
+          case "rating-asc":
+            return a.rating - b.rating;
+          default:
+            return 0;
+        }
+      })
+    : [];
 
   const handleOpenForm = useCallback((place?: Place) => {
     setEditingPlace(place || null);
@@ -116,22 +139,37 @@ export default function PlacesPage() {
           </Button>
         </header>
 
-        {/* Stats */}
+        {/* Stats and Sort */}
         {places && places.length > 0 && (
-          <div className="flex items-center gap-6 mb-6 text-sm text-muted-foreground">
-            <span>
-              전체{" "}
-              <strong className="text-foreground">{places.length}</strong>개
-            </span>
-            <span>
-              평균 평점{" "}
-              <strong className="text-foreground">
-                {(
-                  places.reduce((sum, p) => sum + p.rating, 0) / places.length
-                ).toFixed(1)}
-              </strong>
-              점
-            </span>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div className="flex items-center gap-6 text-sm text-muted-foreground">
+              <span>
+                전체{" "}
+                <strong className="text-foreground">{places.length}</strong>개
+              </span>
+              <span>
+                평균 평점{" "}
+                <strong className="text-foreground">
+                  {(
+                    places.reduce((sum, p) => sum + p.rating, 0) / places.length
+                  ).toFixed(1)}
+                </strong>
+                점
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+              <Select value={sortBy} onValueChange={(value) => setSortBy(value as typeof sortBy)}>
+                <SelectTrigger className="w-[140px]">
+                  <SelectValue placeholder="정렬" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="name">이름순</SelectItem>
+                  <SelectItem value="rating-desc">별점 높은순</SelectItem>
+                  <SelectItem value="rating-asc">별점 낮은순</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         )}
 
@@ -144,7 +182,7 @@ export default function PlacesPage() {
 
         {/* Place List */}
         <PlaceList
-          places={places || []}
+          places={sortedPlaces}
           onEdit={handleOpenForm}
           onDelete={setDeletingId}
           isLoading={isLoading}

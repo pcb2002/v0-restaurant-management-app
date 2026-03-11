@@ -113,25 +113,32 @@ export function PlaceForm({
           <div className="space-y-2">
             <Label>평점</Label>
             <div className="flex items-center gap-1">
-              {[1, 2, 3, 4, 5].map((star) => (
+              {[0, 1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
                   type="button"
-                  className="p-0.5 transition-transform hover:scale-110"
+                  className={`flex items-center justify-center w-9 h-9 rounded-md transition-all ${
+                    formData.rating === star
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                  }`}
                   onClick={() => handleChange("rating", star)}
                 >
+                  <span className="text-sm font-medium">{star}</span>
+                </button>
+              ))}
+              <div className="ml-2 flex items-center gap-0.5">
+                {Array.from({ length: 5 }).map((_, i) => (
                   <Star
-                    className={`h-7 w-7 ${
-                      star <= formData.rating
+                    key={i}
+                    className={`h-4 w-4 ${
+                      i < formData.rating
                         ? "fill-accent text-accent"
                         : "fill-muted text-muted-foreground"
                     }`}
                   />
-                </button>
-              ))}
-              <span className="ml-2 text-sm text-muted-foreground">
-                {formData.rating}점
-              </span>
+                ))}
+              </div>
             </div>
           </div>
           <div className="flex gap-2 pt-4">

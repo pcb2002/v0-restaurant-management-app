@@ -1,0 +1,154 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Place, PlaceInput } from "@/api/endpoint";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Star } from "lucide-react";
+
+interface PlaceFormProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSubmit: (place: PlaceInput) => void;
+  editingPlace?: Place | null;
+  isLoading?: boolean;
+}
+
+const initialFormData: PlaceInput = {
+  name: "",
+  address: "",
+  call: "",
+  category: "",
+  rating: 5,
+};
+
+export function PlaceForm({
+  open,
+  onOpenChange,
+  onSubmit,
+  editingPlace,
+  isLoading,
+}: PlaceFormProps) {
+  const [formData, setFormData] = useState<PlaceInput>(initialFormData);
+
+  useEffect(() => {
+    if (editingPlace) {
+      setFormData({
+        name: editingPlace.name,
+        address: editingPlace.address,
+        call: editingPlace.call,
+        category: editingPlace.category,
+        rating: editingPlace.rating,
+      });
+    } else {
+      setFormData(initialFormData);
+    }
+  }, [editingPlace, open]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  const handleChange = (field: keyof PlaceInput, value: string | number) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-xl">
+            {editingPlace ? "맛집 수정" : "새 맛집 등록"}
+          </DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="name">상호명</Label>
+            <Input
+              id="name"
+              placeholder="예: 명동교자 본점"
+              value={formData.name}
+              onChange={(e) => handleChange("name", e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="address">주소</Label>
+            <Input
+              id="address"
+              placeholder="예: 서울 중구 명동10길 29"
+              value={formData.address}
+              onChange={(e) => handleChange("address", e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="call">전화번호</Label>
+            <Input
+              id="call"
+              placeholder="예: 02-776-5348"
+              value={formData.call}
+              onChange={(e) => handleChange("call", e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="category">카테고리</Label>
+            <Input
+              id="category"
+              placeholder="예: 한식, 일식, 중식"
+              value={formData.category}
+              onChange={(e) => handleChange("category", e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>평점</Label>
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  className="p-0.5 transition-transform hover:scale-110"
+                  onClick={() => handleChange("rating", star)}
+                >
+                  <Star
+                    className={`h-7 w-7 ${
+                      star <= formData.rating
+                        ? "fill-accent text-accent"
+                        : "fill-muted text-muted-foreground"
+                    }`}
+                  />
+                </button>
+              ))}
+              <span className="ml-2 text-sm text-muted-foreground">
+                {formData.rating}점
+              </span>
+            </div>
+          </div>
+          <div className="flex gap-2 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => onOpenChange(false)}
+            >
+              취소
+            </Button>
+            <Button type="submit" className="flex-1" disabled={isLoading}>
+              {isLoading ? "저장 중..." : editingPlace ? "수정하기" : "등록하기"}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

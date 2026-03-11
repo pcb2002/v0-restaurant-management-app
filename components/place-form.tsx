@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -68,6 +69,11 @@ export function PlaceForm({
           <DialogTitle className="text-xl">
             {editingPlace ? "맛집 수정" : "새 맛집 등록"}
           </DialogTitle>
+          <DialogDescription>
+            {editingPlace
+              ? "맛집 정보를 수정하세요."
+              : "새로운 맛집 정보를 입력하세요."}
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
